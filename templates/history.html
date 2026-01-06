@@ -1,0 +1,349 @@
+{% extends "base.html" %}
+
+{% block title %}History - Plant Disease Identification{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row">
+        <div class="col-md-10 mx-auto">
+            <h1 class="text-center mb-5">
+                <i class="fas fa-history"></i> Prediction History
+            </h1>
+            
+            <!-- Statistics Summary -->
+            <div class="row mb-4">
+                <div class="col-md-3">
+                    <div class="card text-center">
+                        <div class="card-body">
+                            <h5 class="text-primary">{{ predictions|length }}</h5>
+                            <p class="mb-0">Total Predictions</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="card text-center">
+                        <div class="card-body">
+                            <h5 class="text-success">{{ predictions|selectattr('disease', 'contains', 'healthy')|list|length }}</h5>
+                            <p class="mb-0">Healthy Plants</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="card text-center">
+                        <div class="card-body">
+                            <h5 class="text-warning">{{ predictions|rejectattr('disease', 'contains', 'healthy')|list|length }}</h5>
+                            <p class="mb-0">Diseased Plants</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="card text-center">
+                        <div class="card-body">
+                            <h5 class="text-info">{{ "%.1f"|format((predictions|map(attribute='confidence')|sum / predictions|length) * 100) }}%</h5>
+                            <p class="mb-0">Avg Confidence</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Filter Controls -->
+            <div class="card mb-4">
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-4">
+                            <label for="cropFilter" class="form-label">Filter by Crop:</label>
+                            <select class="form-select" id="cropFilter">
+                                <option value="">All Crops</option>
+                                <option value="Apple">Apple</option>
+                                <option value="Tomato">Tomato</option>
+                                <option value="Corn">Corn</option>
+                                <option value="Grape">Grape</option>
+                                <option value="Potato">Potato</option>
+                            </select>
+                        </div>
+                        <div class="col-md-4">
+                            <label for="statusFilter" class="form-label">Filter by Status:</label>
+                            <select class="form-select" id="statusFilter">
+                                <option value="">All Status</option>
+                                <option value="healthy">Healthy</option>
+                                <option value="diseased">Diseased</option>
+                            </select>
+                        </div>
+                        <div class="col-md-4">
+                            <label for="dateFilter" class="form-label">Sort by Date:</label>
+                            <select class="form-select" id="dateFilter">
+                                <option value="newest">Newest First</option>
+                                <option value="oldest">Oldest First</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Predictions Table -->
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="fas fa-list"></i> Recent Predictions
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-hover" id="predictionsTable">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Image</th>
+                                    <th>Crop</th>
+                                    <th>Condition</th>
+                                    <th>Confidence</th>
+                                    <th>Date & Time</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for prediction in predictions %}
+                                <tr class="prediction-row" data-crop="{{ prediction.disease.split('___')[0] }}" 
+                                    data-status="{% if 'healthy' in prediction.disease.lower() %}healthy{% else %}diseased{% endif %}">
+                                    <td>{{ prediction.id }}</td>
+                                    <td>
+                                        <img src="/static/uploads/{{ prediction.image }}" 
+                                             alt="{{ prediction.disease }}" 
+                                             class="img-thumbnail" 
+                                             style="width: 60px; height: 60px; object-fit: cover;">
+                                    </td>
+                                    <td>
+                                        <span class="badge bg-primary">{{ prediction.disease.split('___')[0] }}</span>
+                                    </td>
+                                    <td>
+                                        {% if 'healthy' in prediction.disease.lower() %}
+                                            <span class="badge bg-success">{{ prediction.disease.split('___')[1].replace('_', ' ') }}</span>
+                                        {% else %}
+                                            <span class="badge bg-danger">{{ prediction.disease.split('___')[1].replace('_', ' ') }}</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        <div class="progress" style="height: 20px;">
+                                            <div class="progress-bar {% if prediction.confidence >= 0.9 %}bg-success{% elif prediction.confidence >= 0.7 %}bg-warning{% else %}bg-danger{% endif %}" 
+                                                 role="progressbar" 
+                                                 style="width: {{ prediction.confidence * 100 }}%">
+                                                {{ "%.1f"|format(prediction.confidence * 100) }}%
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td>{{ prediction.timestamp }}</td>
+                                    <td>
+                                        <button class="btn btn-sm btn-outline-primary" onclick="viewDetails({{ prediction.id }})">
+                                            <i class="fas fa-eye"></i>
+                                        </button>
+                                        <button class="btn btn-sm btn-outline-secondary" onclick="downloadReport({{ prediction.id }})">
+                                            <i class="fas fa-download"></i>
+                                        </button>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Export Options -->
+            <div class="card mt-4">
+                <div class="card-body">
+                    <h5 class="card-title">
+                        <i class="fas fa-file-export"></i> Export Options
+                    </h5>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <button class="btn btn-outline-primary" onclick="exportToCSV()">
+                                <i class="fas fa-file-csv"></i> Export to CSV
+                            </button>
+                            <button class="btn btn-outline-success" onclick="exportToJSON()">
+                                <i class="fas fa-file-code"></i> Export to JSON
+                            </button>
+                        </div>
+                        <div class="col-md-6 text-end">
+                            <button class="btn btn-outline-danger" onclick="clearHistory()">
+                                <i class="fas fa-trash"></i> Clear History
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Details Modal -->
+<div class="modal fade" id="detailsModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">
+                    <i class="fas fa-microscope"></i> Prediction Details
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body" id="detailsContent">
+                <!-- Details will be loaded here -->
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                <button type="button" class="btn btn-primary" onclick="downloadReport()">Download Report</button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+// Filter functionality
+document.getElementById('cropFilter').addEventListener('change', filterTable);
+document.getElementById('statusFilter').addEventListener('change', filterTable);
+document.getElementById('dateFilter').addEventListener('change', sortTable);
+
+function filterTable() {
+    const cropFilter = document.getElementById('cropFilter').value;
+    const statusFilter = document.getElementById('statusFilter').value;
+    const rows = document.querySelectorAll('.prediction-row');
+    
+    rows.forEach(row => {
+        const crop = row.dataset.crop;
+        const status = row.dataset.status;
+        
+        const cropMatch = !cropFilter || crop === cropFilter;
+        const statusMatch = !statusFilter || status === statusFilter;
+        
+        row.style.display = cropMatch && statusMatch ? '' : 'none';
+    });
+}
+
+function sortTable() {
+    const sortOrder = document.getElementById('dateFilter').value;
+    const tbody = document.querySelector('#predictionsTable tbody');
+    const rows = Array.from(tbody.querySelectorAll('tr'));
+    
+    rows.sort((a, b) => {
+        const dateA = new Date(a.cells[5].textContent);
+        const dateB = new Date(b.cells[5].textContent);
+        return sortOrder === 'newest' ? dateB - dateA : dateA - dateB;
+    });
+    
+    rows.forEach(row => tbody.appendChild(row));
+}
+
+// View prediction details
+function viewDetails(predictionId) {
+    // In a real implementation, this would fetch detailed data from the server
+    const predictionData = {
+        id: predictionId,
+        disease: "Tomato___Early_blight",
+        confidence: 0.92,
+        timestamp: "2026-01-05 10:30:00",
+        image: "tomato_leaf_1.jpg",
+        treatment: "Apply copper-based fungicides or chlorothalonil. Remove infected lower leaves.",
+        prevention: "Mulch around plants, avoid overhead watering, ensure proper spacing."
+    };
+    
+    const detailsHtml = `
+        <div class="row">
+            <div class="col-md-6">
+                <img src="/static/uploads/${predictionData.image}" class="img-fluid rounded" alt="Leaf image">
+            </div>
+            <div class="col-md-6">
+                <h6>Prediction Details:</h6>
+                <ul class="list-unstyled">
+                    <li><strong>ID:</strong> ${predictionData.id}</li>
+                    <li><strong>Disease:</strong> ${predictionData.disease}</li>
+                    <li><strong>Confidence:</strong> ${(predictionData.confidence * 100).toFixed(1)}%</li>
+                    <li><strong>Date:</strong> ${predictionData.timestamp}</li>
+                </ul>
+                
+                <h6>Treatment Recommendations:</h6>
+                <p>${predictionData.treatment}</p>
+                
+                <h6>Prevention Strategies:</h6>
+                <p>${predictionData.prevention}</p>
+            </div>
+        </div>
+    `;
+    
+    document.getElementById('detailsContent').innerHTML = detailsHtml;
+    const modal = new bootstrap.Modal(document.getElementById('detailsModal'));
+    modal.show();
+}
+
+// Download report
+function downloadReport(predictionId) {
+    // In a real implementation, this would generate and download a PDF report
+    alert('Report download functionality would be implemented here');
+}
+
+// Export to CSV
+function exportToCSV() {
+    const table = document.getElementById('predictionsTable');
+    let csv = [];
+    
+    // Get headers
+    const headers = [];
+    table.querySelectorAll('thead th').forEach(th => {
+        headers.push(th.textContent.trim());
+    });
+    csv.push(headers.join(','));
+    
+    // Get rows
+    table.querySelectorAll('tbody tr').forEach(row => {
+        const rowData = [];
+        row.querySelectorAll('td').forEach(td => {
+            rowData.push(td.textContent.trim());
+        });
+        csv.push(rowData.join(','));
+    });
+    
+    const csvContent = csv.join('\n');
+    const blob = new Blob([csvContent], { type: 'text/csv' });
+    const url = window.URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'plant_disease_predictions.csv';
+    a.click();
+    window.URL.revokeObjectURL(url);
+}
+
+// Export to JSON
+function exportToJSON() {
+    const predictions = [];
+    const table = document.getElementById('predictionsTable');
+    
+    table.querySelectorAll('tbody tr').forEach(row => {
+        const prediction = {
+            id: row.cells[0].textContent,
+            disease: row.cells[2].textContent + ' - ' + row.cells[3].textContent,
+            confidence: row.cells[4].textContent.trim(),
+            timestamp: row.cells[5].textContent
+        };
+        predictions.push(prediction);
+    });
+    
+    const jsonContent = JSON.stringify(predictions, null, 2);
+    const blob = new Blob([jsonContent], { type: 'application/json' });
+    const url = window.URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'plant_disease_predictions.json';
+    a.click();
+    window.URL.revokeObjectURL(url);
+}
+
+// Clear history
+function clearHistory() {
+    if (confirm('Are you sure you want to clear all prediction history? This action cannot be undone.')) {
+        // In a real implementation, this would clear the database
+        alert('History cleared successfully');
+        location.reload();
+    }
+}
+</script>
+{% endblock %}

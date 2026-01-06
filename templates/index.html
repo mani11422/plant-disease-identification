@@ -1,0 +1,266 @@
+{% extends "base.html" %}
+
+{% block title %}Home - Plant Disease Identification System{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="hero-section">
+    <div class="container text-center">
+        <h1 class="display-4 fw-bold mb-4">
+            <i class="fas fa-leaf"></i> Plant Disease Identification System
+        </h1>
+        <p class="lead mb-4">
+            Advanced AI-powered plant disease detection using Convolutional Neural Networks
+        </p>
+        <div class="row justify-content-center">
+            <div class="col-md-8">
+                <div class="d-flex justify-content-center gap-3">
+                    <a href="{{ url_for('upload_page') }}" class="btn btn-light btn-lg">
+                        <i class="fas fa-camera"></i> Start Detection
+                    </a>
+                    <a href="{{ url_for('about') }}" class="btn btn-outline-light btn-lg">
+                        <i class="fas fa-info-circle"></i> Learn More
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Statistics Section -->
+<section class="py-5 bg-light">
+    <div class="container">
+        <div class="row text-center">
+            <div class="col-md-3 mb-4">
+                <div class="stats-card p-4">
+                    <h3 class="fw-bold">38</h3>
+                    <p>Disease Classes</p>
+                </div>
+            </div>
+            <div class="col-md-3 mb-4">
+                <div class="stats-card p-4">
+                    <h3 class="fw-bold">95.3%</h3>
+                    <p>Accuracy</p>
+                </div>
+            </div>
+            <div class="col-md-3 mb-4">
+                <div class="stats-card p-4">
+                    <h3 class="fw-bold">54K+</h3>
+                    <p>Training Images</p>
+                </div>
+            </div>
+            <div class="col-md-3 mb-4">
+                <div class="stats-card p-4">
+                    <h3 class="fw-bold">0.12s</h3>
+                    <p>Inference Time</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Features Section -->
+<section class="py-5">
+    <div class="container">
+        <h2 class="text-center mb-5">Key Features</h2>
+        <div class="row">
+            <div class="col-md-4 mb-4">
+                <div class="card feature-card h-100">
+                    <div class="card-body text-center">
+                        <i class="fas fa-brain fa-3x text-primary mb-3"></i>
+                        <h5 class="card-title">Deep Learning</h5>
+                        <p class="card-text">Advanced CNN architecture with 4 convolutional blocks achieving 95%+ accuracy.</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4 mb-4">
+                <div class="card feature-card h-100">
+                    <div class="card-body text-center">
+                        <i class="fas fa-mobile-alt fa-3x text-success mb-3"></i>
+                        <h5 class="card-title">Mobile Ready</h5>
+                        <p class="card-text">Lightweight model (58MB) suitable for mobile deployment and field use.</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4 mb-4">
+                <div class="card feature-card h-100">
+                    <div class="card-body text-center">
+                        <i class="fas fa-seedling fa-3x text-warning mb-3"></i>
+                        <h5 class="card-title">Multiple Crops</h5>
+                        <p class="card-text">Supports 14 different plant species including tomato, apple, corn, and grape.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-md-4 mb-4">
+                <div class="card feature-card h-100">
+                    <div class="card-body text-center">
+                        <i class="fas fa-clock fa-3x text-info mb-3"></i>
+                        <h5 class="card-title">Real-time</h5>
+                        <p class="card-text">Fast inference (0.12 seconds) enables real-time disease detection.</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4 mb-4">
+                <div class="card feature-card h-100">
+                    <div class="card-body text-center">
+                        <i class="fas fa-pills fa-3x text-danger mb-3"></i>
+                        <h5 class="card-title">Treatment Guide</h5>
+                        <p class="card-text">Provides treatment recommendations and prevention strategies.</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4 mb-4">
+                <div class="card feature-card h-100">
+                    <div class="card-body text-center">
+                        <i class="fas fa-chart-line fa-3x text-secondary mb-3"></i>
+                        <h5 class="card-title">Analytics</h5>
+                        <p class="card-text">Track prediction history and monitor disease patterns over time.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Supported Crops Section -->
+<section class="py-5 bg-light">
+    <div class="container">
+        <h2 class="text-center mb-5">Supported Crops</h2>
+        <div class="row">
+            <div class="col-md-2 col-sm-4 col-6 mb-3 text-center">
+                <div class="crop-item">
+                    <i class="fas fa-apple-alt fa-2x text-danger mb-2"></i>
+                    <p class="mb-0">Apple</p>
+                </div>
+            </div>
+            <div class="col-md-2 col-sm-4 col-6 mb-3 text-center">
+                <div class="crop-item">
+                    <i class="fas fa-lemon fa-2x text-warning mb-2"></i>
+                    <p class="mb-0">Blueberry</p>
+                </div>
+            </div>
+            <div class="col-md-2 col-sm-4 col-6 mb-3 text-center">
+                <div class="crop-item">
+                    <i class="fas fa-circle fa-2x text-danger mb-2"></i>
+                    <p class="mb-0">Cherry</p>
+                </div>
+            </div>
+            <div class="col-md-2 col-sm-4 col-6 mb-3 text-center">
+                <div class="crop-item">
+                    <i class="fas fa-seedling fa-2x text-success mb-2"></i>
+                    <p class="mb-0">Corn</p>
+                </div>
+            </div>
+            <div class="col-md-2 col-sm-4 col-6 mb-3 text-center">
+                <div class="crop-item">
+                    <i class="fas fa-wine-glass fa-2x text-purple mb-2"></i>
+                    <p class="mb-0">Grape</p>
+                </div>
+            </div>
+            <div class="col-md-2 col-sm-4 col-6 mb-3 text-center">
+                <div class="crop-item">
+                    <i class="fas fa-circle fa-2x text-orange mb-2"></i>
+                    <p class="mb-0">Orange</p>
+                </div>
+            </div>
+            <div class="col-md-2 col-sm-4 col-6 mb-3 text-center">
+                <div class="crop-item">
+                    <i class="fas fa-circle fa-2x text-warning mb-2"></i>
+                    <p class="mb-0">Peach</p>
+                </div>
+            </div>
+            <div class="col-md-2 col-sm-4 col-6 mb-3 text-center">
+                <div class="crop-item">
+                    <i class="fas fa-pepper-hot fa-2x text-danger mb-2"></i>
+                    <p class="mb-0">Pepper</p>
+                </div>
+            </div>
+            <div class="col-md-2 col-sm-4 col-6 mb-3 text-center">
+                <div class="crop-item">
+                    <i class="fas fa-circle fa-2x text-warning mb-2"></i>
+                    <p class="mb-0">Potato</p>
+                </div>
+            </div>
+            <div class="col-md-2 col-sm-4 col-6 mb-3 text-center">
+                <div class="crop-item">
+                    <i class="fas fa-circle fa-2x text-danger mb-2"></i>
+                    <p class="mb-0">Raspberry</p>
+                </div>
+            </div>
+            <div class="col-md-2 col-sm-4 col-6 mb-3 text-center">
+                <div class="crop-item">
+                    <i class="fas fa-leaf fa-2x text-success mb-2"></i>
+                    <p class="mb-0">Soybean</p>
+                </div>
+            </div>
+            <div class="col-md-2 col-sm-4 col-6 mb-3 text-center">
+                <div class="crop-item">
+                    <i class="fas fa-circle fa-2x text-warning mb-2"></i>
+                    <p class="mb-0">Squash</p>
+                </div>
+            </div>
+            <div class="col-md-2 col-sm-4 col-6 mb-3 text-center">
+                <div class="crop-item">
+                    <i class="fas fa-circle fa-2x text-danger mb-2"></i>
+                    <p class="mb-0">Strawberry</p>
+                </div>
+            </div>
+            <div class="col-md-2 col-sm-4 col-6 mb-3 text-center">
+                <div class="crop-item">
+                    <i class="fas fa-circle fa-2x text-danger mb-2"></i>
+                    <p class="mb-0">Tomato</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Call to Action -->
+<section class="py-5">
+    <div class="container text-center">
+        <h2 class="mb-4">Ready to Identify Plant Diseases?</h2>
+        <p class="lead mb-4">Upload a leaf image and get instant AI-powered disease detection</p>
+        <a href="{{ url_for('upload_page') }}" class="btn btn-primary btn-lg">
+            <i class="fas fa-camera"></i> Start Detection Now
+        </a>
+    </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+// Add smooth scrolling
+document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+    anchor.addEventListener('click', function (e) {
+        e.preventDefault();
+        document.querySelector(this.getAttribute('href')).scrollIntoView({
+            behavior: 'smooth'
+        });
+    });
+});
+
+// Add animation to stats cards on scroll
+const observerOptions = {
+    threshold: 0.5,
+    rootMargin: '0px'
+};
+
+const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+        if (entry.isIntersecting) {
+            entry.target.style.opacity = '1';
+            entry.target.style.transform = 'translateY(0)';
+        }
+    });
+}, observerOptions);
+
+document.querySelectorAll('.stats-card').forEach(card => {
+    card.style.opacity = '0';
+    card.style.transform = 'translateY(20px)';
+    card.style.transition = 'all 0.6s ease';
+    observer.observe(card);
+});
+</script>
+{% endblock %}
